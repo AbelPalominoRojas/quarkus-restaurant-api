@@ -1,0 +1,19 @@
+# Local SQL Server for the dev profile.
+#   cp .env.example .env   (DATABASE_PASSWORD must satisfy SQL Server's complexity rules)
+#   docker compose up -d
+# Then create the database once (e.g. from Azure Data Studio / DBeaver): CREATE DATABASE restaurant;
+# and run the app with DATABASE_USERNAME=sa. Flyway creates the tables at startup.
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2025-latest
+    container_name: restaurant-sqlserver
+    environment:
+      ACCEPT_EULA: 'Y'
+      MSSQL_SA_PASSWORD: ${DATABASE_PASSWORD:?Set DATABASE_PASSWORD in .env}
+    ports:
+      - '1433:1433'
+    volumes:
+      - sqlserver-data:/var/opt/mssql
+
+volumes:
+  sqlserver-data:

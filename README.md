@@ -37,11 +37,31 @@ mvn quarkus:dev
 - API: <http://localhost:8089/categories>
 - OpenAPI / Swagger UI: <http://localhost:8089/q/swagger-ui>
 
+## Local database (optional)
+
+```shell script
+docker compose up -d   # SQL Server on :1433, password from .env
+```
+
+Create the `restaurant` database once (`CREATE DATABASE restaurant;`), run the app with `DATABASE_USERNAME=sa`; Flyway creates the tables on startup.
+
+## Operations
+
+| URL | Purpose |
+|---|---|
+| `/q/health/live`, `/q/health/ready` | Liveness and readiness (ready checks the database) |
+| `/q/metrics` | Prometheus metrics |
+| `/q/swagger-ui` | API docs (dev) |
+
+Container image: `mvn package -Dquarkus.container-image.build=true` (Jib, needs Docker).
+
 ## Tests
 
 ```shell script
-mvn verify
+mvn verify   # coverage report: target/jacoco-report/index.html
 ```
+
+CI (`.github/workflows/ci.yml`) runs `spotless:check` and `verify` on every push and pull request.
 
 ## Code formatting
 

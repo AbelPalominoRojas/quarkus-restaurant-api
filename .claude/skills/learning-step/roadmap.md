@@ -50,9 +50,10 @@ Docs: https://quarkus.io/guides/hibernate-orm-panache · https://quarkus.io/guid
 
 Concept: what a cloud-ready app needs.
 
-- [ ] `quarkus-smallrye-health`, `quarkus-micrometer-registry-prometheus`, JSON logging.
-- [ ] GitHub Actions: `spotless:check` + `mvn verify` + JaCoCo report.
-- [ ] Container image with `quarkus-container-image-jib`; `docker-compose.yml` with SQL Server for local dev.
+- [x] `quarkus-smallrye-health`, `quarkus-micrometer-registry-prometheus`.
+- [ ] JSON logging for `%prod` (`quarkus-logging-json`; check the exact property name in the logging guide first).
+- [x] GitHub Actions (not yet run on GitHub: verify the first workflow run): `spotless:check` + `mvn verify` + JaCoCo report.
+- [x] Container image (Jib dependency added; image build not yet tested) with `quarkus-container-image-jib`; `docker-compose.yml` with SQL Server for local dev.
 
 Docs: https://quarkus.io/guides/smallrye-health · https://quarkus.io/guides/telemetry-micrometer · https://quarkus.io/guides/container-image · https://quarkus.io/guides/logging
 
