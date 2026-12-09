@@ -1,5 +1,6 @@
 package com.ironman.restaurant.controller;
 
+import com.ironman.restaurant.controller.exception.ExceptionResponse;
 import com.ironman.restaurant.dto.category.CategoryDetailResponse;
 import com.ironman.restaurant.dto.category.CategoryOverviewResponse;
 import com.ironman.restaurant.dto.category.CategoryRequest;
@@ -15,10 +16,14 @@ import org.eclipse.microprofile.openapi.annotations.enums.SchemaType;
 import org.eclipse.microprofile.openapi.annotations.media.Content;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
+import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 
 @RequiredArgsConstructor
 @ApplicationScoped
 @Path("/categories")
+@Tag(name = "Categories")
+@Produces(MediaType.APPLICATION_JSON)
+@Consumes(MediaType.APPLICATION_JSON)
 public class CategoryController {
 
   private final CategoryService categoryService;
@@ -33,8 +38,14 @@ public class CategoryController {
                   @Schema(
                       type = SchemaType.ARRAY,
                       implementation = CategoryOverviewResponse.class)))
+  @APIResponse(
+      responseCode = "500",
+      description = "Unexpected error",
+      content =
+          @Content(
+              mediaType = MediaType.APPLICATION_JSON,
+              schema = @Schema(implementation = ExceptionResponse.class)))
   @GET
-  @Produces({MediaType.APPLICATION_JSON})
   public Response findAll() {
     return Response.ok(categoryService.findAll()).build();
   }
@@ -47,9 +58,15 @@ public class CategoryController {
               mediaType = MediaType.APPLICATION_JSON,
               schema = @Schema(implementation = CategoryDetailResponse.class)))
   @APIResponse(responseCode = "204", description = "No content")
+  @APIResponse(
+      responseCode = "500",
+      description = "Unexpected error",
+      content =
+          @Content(
+              mediaType = MediaType.APPLICATION_JSON,
+              schema = @Schema(implementation = ExceptionResponse.class)))
   @GET
   @Path("/{id}")
-  @Produces({MediaType.APPLICATION_JSON})
   public Response findById(@PathParam("id") Integer id) {
     var response = categoryService.findById(id);
 
@@ -67,9 +84,21 @@ public class CategoryController {
           @Content(
               mediaType = MediaType.APPLICATION_JSON,
               schema = @Schema(implementation = CategoryResponse.class)))
+  @APIResponse(
+      responseCode = "400",
+      description = "Invalid input data",
+      content =
+          @Content(
+              mediaType = MediaType.APPLICATION_JSON,
+              schema = @Schema(implementation = ExceptionResponse.class)))
+  @APIResponse(
+      responseCode = "500",
+      description = "Unexpected error",
+      content =
+          @Content(
+              mediaType = MediaType.APPLICATION_JSON,
+              schema = @Schema(implementation = ExceptionResponse.class)))
   @POST
-  @Produces({MediaType.APPLICATION_JSON})
-  @Consumes({MediaType.APPLICATION_JSON})
   public Response create(@Valid CategoryRequest categoryRequest) {
     var response = categoryService.create(categoryRequest);
     return Response.status(Response.Status.CREATED).entity(response).build();
@@ -82,19 +111,51 @@ public class CategoryController {
           @Content(
               mediaType = MediaType.APPLICATION_JSON,
               schema = @Schema(implementation = CategoryResponse.class)))
+  @APIResponse(
+      responseCode = "400",
+      description = "Invalid input data",
+      content =
+          @Content(
+              mediaType = MediaType.APPLICATION_JSON,
+              schema = @Schema(implementation = ExceptionResponse.class)))
+  @APIResponse(
+      responseCode = "409",
+      description = "Business rule violation",
+      content =
+          @Content(
+              mediaType = MediaType.APPLICATION_JSON,
+              schema = @Schema(implementation = ExceptionResponse.class)))
+  @APIResponse(
+      responseCode = "500",
+      description = "Unexpected error",
+      content =
+          @Content(
+              mediaType = MediaType.APPLICATION_JSON,
+              schema = @Schema(implementation = ExceptionResponse.class)))
   @PUT
   @Path("/{id}")
-  @Produces({MediaType.APPLICATION_JSON})
-  @Consumes({MediaType.APPLICATION_JSON})
   public Response update(@PathParam("id") Integer id, @Valid CategoryRequest categoryRequest) {
     var response = categoryService.update(id, categoryRequest);
     return Response.ok(response).build();
   }
 
   @APIResponse(responseCode = "204", description = "Category deleted successfully")
+  @APIResponse(
+      responseCode = "409",
+      description = "Business rule violation",
+      content =
+          @Content(
+              mediaType = MediaType.APPLICATION_JSON,
+              schema = @Schema(implementation = ExceptionResponse.class)))
+  @APIResponse(
+      responseCode = "500",
+      description = "Unexpected error",
+      content =
+          @Content(
+              mediaType = MediaType.APPLICATION_JSON,
+              schema = @Schema(implementation = ExceptionResponse.class)))
   @DELETE
   @Path("/{id}")
-  @Produces({MediaType.APPLICATION_JSON})
   public Response deleteById(@PathParam("id") Integer id) {
     categoryService.deleteById(id);
     return Response.noContent().build();
