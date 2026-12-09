@@ -9,7 +9,6 @@ database-password: 'D3v#123457'
 # Application configuration
 quarkus:
   http:
-    root-path: /api/v1
     port: 8089
 
   datasource:
@@ -29,6 +28,3 @@ quarkus:
     log:
       sql: true
       format-sql: true
-
-  smallrye-openapi:
-    servers: /
