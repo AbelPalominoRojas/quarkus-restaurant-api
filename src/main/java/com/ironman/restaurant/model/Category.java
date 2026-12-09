@@ -3,6 +3,8 @@ package com.ironman.restaurant.model;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import lombok.*;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
 
 @Getter
 @Setter
@@ -30,9 +32,11 @@ public class Category {
   @Column(name = "status", nullable = false, columnDefinition = "char(1) default 'A'")
   private String status;
 
+  @CreationTimestamp
   @Column(name = "created_at", nullable = false, columnDefinition = "datetime default getdate()")
   private LocalDateTime createdAt;
 
+  @UpdateTimestamp
   @Column(name = "updated_at", columnDefinition = "datetime")
   private LocalDateTime updatedAt;
 }
