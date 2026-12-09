@@ -3,7 +3,7 @@ database-server: localhost
 database-port: 1433
 database-name: restaurant
 database-username: developer
-database-password: 'D3v#123457'
+database-password: ${DATABASE_PASSWORD}
 
 
 # Application configuration
@@ -21,6 +21,11 @@ quarkus:
     jdbc:
       url: jdbc:sqlserver://${database-server}:${database-port};databaseName=${database-name};encrypt=true;trustServerCertificate=true
 
+  flyway:
+    migrate-at-start: true
+    baseline-on-migrate: true
+    baseline-version: '0'
+
   hibernate-orm:
     jdbc:
       timezone: 'America/Lima'
@@ -32,3 +37,8 @@ quarkus:
 
   smallrye-openapi:
     servers: /
+# Test profile: no schema migration and no writes to the real database
+"%test":
+  quarkus:
+    flyway:
+      migrate-at-start: false

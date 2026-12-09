@@ -13,6 +13,9 @@ import lombok.*;
 @Table(name = "categories")
 public class Category {
 
+  public static final String ACTIVE = "A";
+  public static final String INACTIVE = "I";
+
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   @Column(name = "id", nullable = false)
@@ -35,4 +38,17 @@ public class Category {
 
   @Column(name = "updated_at", columnDefinition = "datetime")
   private LocalDateTime updatedAt;
+
+  @PrePersist
+  void onCreate() {
+    createdAt = LocalDateTime.now();
+    if (status == null) {
+      status = ACTIVE;
+    }
+  }
+
+  @PreUpdate
+  void onUpdate() {
+    updatedAt = LocalDateTime.now();
+  }
 }
