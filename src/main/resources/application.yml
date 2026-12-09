@@ -10,6 +10,13 @@ quarkus:
     schema-management:
       strategy: none
 
+  # Schema is owned by Flyway (src/main/resources/db/migration).
+  # An existing database without history is baselined at V1 instead of re-creating tables.
+  flyway:
+    migrate-at-start: true
+    baseline-on-migrate: true
+    baseline-version: '1'
+
 # Development: local SQL Server
 "%dev":
   quarkus:
@@ -36,8 +43,14 @@ quarkus:
       jdbc:
         url: jdbc:sqlserver://${DATABASE_SERVER}:${DATABASE_PORT:1433};databaseName=${DATABASE_NAME};encrypt=true
 
-# Test: no datasource settings on purpose, Dev Services start a SQL Server container
+# Test: no datasource settings on purpose, Dev Services start a SQL Server container.
+# Flyway builds the schema and Hibernate checks that entities match it.
 "%test":
   quarkus:
     datasource:
       db-kind: mssql
+      devservices:
+        image-name: mcr.microsoft.com/mssql/server:2025-latest
+    hibernate-orm:
+      schema-management:
+        strategy: validate

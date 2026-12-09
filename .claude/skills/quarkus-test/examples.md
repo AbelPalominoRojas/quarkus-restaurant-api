@@ -17,16 +17,16 @@
   quarkus:
     datasource:
       devservices:
-        image-name: mcr.microsoft.com/mssql/server:2022-latest
+        image-name: mcr.microsoft.com/mssql/server:2025-latest
     hibernate-orm:
       schema-management:
         strategy: drop-and-create   # replace with Flyway once phase 1 adds it
 ```
 
-`src/main/resources/container-license-acceptance.txt`:
+`src/test/resources/container-license-acceptance.txt`:
 
 ```
-mcr.microsoft.com/mssql/server:2022-latest
+mcr.microsoft.com/mssql/server:2025-latest
 ```
 
 ## pom.xml

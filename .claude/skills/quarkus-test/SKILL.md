@@ -14,7 +14,7 @@ Verify each item; if one is missing, set it up and tell the user what you change
 
 - [ ] `pom.xml` has `io.quarkus:quarkus-junit` and `io.rest-assured:rest-assured` (both `test` scope; versions come from the Quarkus BOM — do not pin them).
 - [ ] Docker is running (`docker info`). Dev Services need it. If it is not running, stop and tell the user.
-- [ ] SQL Server image license is accepted: `src/main/resources/container-license-acceptance.txt` contains the image name, e.g. `mcr.microsoft.com/mssql/server:2022-latest`.
+- [ ] SQL Server image license is accepted: `src/test/resources/container-license-acceptance.txt` contains the image name, e.g. `mcr.microsoft.com/mssql/server:2025-latest`.
 - [ ] The `%test` profile does not point to the local database. Dev Services only start when **no** JDBC URL is configured for that profile, so the `jdbc.url`, `username`, `password` and `devservices.enabled: false` must live under `"%dev"` / `"%prod"`, not at the root of `application.yml`.
 - [ ] Schema for tests: Flyway migrations if `quarkus-flyway` exists; otherwise `"%test".quarkus.hibernate-orm.schema-management.strategy: drop-and-create`.
 
