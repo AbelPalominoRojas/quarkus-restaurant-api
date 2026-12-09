@@ -29,6 +29,7 @@ public class ApplicationExceptionMapper implements ExceptionMapper<ApplicationEx
   private String messageFromExceptionType(ExceptionType exceptionType) {
     return switch (exceptionType) {
       case BAD_REQUEST -> MESSAGE_INVALID_INPUT_DATA;
+      case NOT_FOUND -> MESSAGE_RESOURCE_NOT_FOUND;
       case CONFLICT -> MESSAGE_BUSINESS_RULE_VIOLATION;
       default -> MESSAGE_UNEXPECTED_ERROR;
     };
@@ -37,6 +38,7 @@ public class ApplicationExceptionMapper implements ExceptionMapper<ApplicationEx
   private Response.Status mapToJaxRsExceptionType(ExceptionType exceptionType) {
     return switch (exceptionType) {
       case BAD_REQUEST -> Response.Status.BAD_REQUEST;
+      case NOT_FOUND -> Response.Status.NOT_FOUND;
       case CONFLICT -> Response.Status.CONFLICT;
       default -> Response.Status.INTERNAL_SERVER_ERROR;
     };

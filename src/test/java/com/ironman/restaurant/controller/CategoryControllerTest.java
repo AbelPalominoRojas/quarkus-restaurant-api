@@ -6,6 +6,7 @@ import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.notNullValue;
+import static org.hamcrest.Matchers.startsWith;
 
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.http.ContentType;
@@ -151,6 +152,18 @@ class CategoryControllerTest {
     var id = createCategory(uniqueName());
 
     given().when().get(PATH).then().statusCode(200).body("id", hasItem(id));
+  }
+
+  @Test
+  void shouldGenerateUrlKey_whenCategoryIsCreated() {
+    var id = createCategory("Postres Fríos " + UUID.randomUUID().toString().substring(0, 4));
+
+    given()
+        .when()
+        .get(PATH + "/{id}", id)
+        .then()
+        .statusCode(200)
+        .body("urlKey", startsWith("postres-frios-"));
   }
 
   // ---- update ----

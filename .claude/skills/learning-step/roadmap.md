@@ -6,9 +6,9 @@ Each phase teaches one concept and ends in one commit/PR.
 
 Concept: Quarkus configuration, profiles and MicroProfile Config.
 
-- [ ] Move DB credentials to env vars (`${DB_PASSWORD}`, `.env` is already git-ignored). Rotate the SQL Server password: the old one is in git history.
-- [ ] Split config into `%dev`, `%test`, `%prod` profiles; `log.sql` only in `%dev`.
-- [ ] Fix README (typo "quakus", how to run, env vars).
+- [x] Move DB credentials to env vars (`${DB_PASSWORD}`, `.env` is already git-ignored). Rotate the SQL Server password: the old one is in git history.
+- [x] Split config into `%dev`, `%test`, `%prod` profiles; `log.sql` only in `%dev`.
+- [x] Fix README (typo "quakus", how to run, env vars).
 
 Docs: https://quarkus.io/guides/config-reference · https://quarkus.io/guides/config-yaml
 
@@ -16,9 +16,9 @@ Docs: https://quarkus.io/guides/config-reference · https://quarkus.io/guides/co
 
 Concept: `@QuarkusTest`, Dev Services, database migrations.
 
-- [ ] Dev Services for SQL Server in tests (license acceptance file, no JDBC URL in `%test`).
-- [ ] `rest-assured` + `@QuarkusTest` tests for the Category CRUD, including error cases (skill `quarkus-test`).
-- [ ] Flyway: `quarkus-flyway` + `org.flywaydb:flyway-sqlserver` (database module, see the guide), `V1__create_categories.sql`; `schema-management: validate` in test.
+- [x] Dev Services for SQL Server in tests (license acceptance file, no JDBC URL in `%test`).
+- [x] `rest-assured` + `@QuarkusTest` tests for the Category CRUD, including error cases (skill `quarkus-test`).
+- [x] Flyway: `quarkus-flyway` + `org.flywaydb:flyway-sqlserver` (database module, see the guide), `V1__create_categories.sql`; `schema-management: validate` in test.
 
 Docs: https://quarkus.io/guides/getting-started-testing · https://quarkus.io/guides/databases-dev-services · https://quarkus.io/guides/flyway
 
@@ -26,10 +26,11 @@ Docs: https://quarkus.io/guides/getting-started-testing · https://quarkus.io/gu
 
 Concept: HTTP semantics and business rules.
 
-- [ ] Fix regex in `CategoryRequest` (`'-ñ` is a range U+0027–U+00F1): use `^[\p{L}0-9 .,'´-]+$`.
-- [ ] Add `NOT_FOUND` to `ExceptionType`; return 404 for missing/deleted; POST returns 201 + `Location`; align OpenAPI.
-- [ ] Filter soft-deleted rows in `findById`, `update`, `deleteById`.
-- [ ] Enforce unique name (`CATEGORY_NAME_ALREADY_EXISTS`), generate `urlKey` slug, add `@Version` (optimistic locking).
+- [x] Fix regex in `CategoryRequest` (`'-ñ` is a range U+0027–U+00F1): use `^[\p{L}0-9 .,'´-]+$`.
+- [x] Add `NOT_FOUND` to `ExceptionType`; return 404 for missing/deleted; POST returns 201 + `Location`; align OpenAPI.
+- [x] Filter soft-deleted rows in `findById`, `update`, `deleteById`.
+- [x] Enforce unique name (`CATEGORY_NAME_ALREADY_EXISTS`) and generate `urlKey` slug.
+- [ ] Deferred: DB-level unique index on enabled names (`CREATE UNIQUE INDEX ... WHERE status = 'A'`, check existing data first) and `@Version` optimistic locking exposed via `ETag`/`If-Match` (a version column alone protects almost nothing without the client sending it).
 
 Docs: https://quarkus.io/guides/rest · https://quarkus.io/guides/validation · https://www.rfc-editor.org/rfc/rfc9110#name-status-codes
 
@@ -38,7 +39,7 @@ Docs: https://quarkus.io/guides/rest · https://quarkus.io/guides/validation · 
 Concept: exception mappers, advanced Panache, MapStruct.
 
 - [ ] Package by feature (`category/`, `shared/exception/`).
-- [ ] Remove repeated `try/catch` in services; global mappers for `Throwable`, `WebApplicationException`, Jackson errors. Optional: RFC 9457 (`quarkus-resteasy-problem`).
+- [x] (done early in phase 2) Remove repeated `try/catch` in services; global mappers for `Throwable`, `WebApplicationException`, Jackson errors. Optional: RFC 9457 (`quarkus-resteasy-problem`).
 - [ ] `RestResponse<T>` in resources, fewer `@APIResponse`; MapStruct `unmappedTargetPolicy = ERROR`.
 - [ ] Replace `"A"`/`"E"` with an enum + `AttributeConverter` or Hibernate `@SoftDelete`.
 - [ ] Pagination on `GET /categories` (`page`, `size`).

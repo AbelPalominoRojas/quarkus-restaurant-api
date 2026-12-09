@@ -15,7 +15,7 @@ public enum ExceptionCatalog {
   DATA_PERSISTENCE_ERROR(
       "We could not save the information. Please try again later.",
       ExceptionType.INTERNAL_SERVER_ERROR),
-  CATEGORY_NOT_FOUND("Category '%s' was not found.", ExceptionType.CONFLICT),
+  CATEGORY_NOT_FOUND("Category '%s' was not found.", ExceptionType.NOT_FOUND),
   CATEGORY_NAME_ALREADY_EXISTS("Category '%s' already exists.", ExceptionType.CONFLICT);
 
   private final String message;
