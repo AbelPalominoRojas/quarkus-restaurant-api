@@ -17,6 +17,8 @@ public class CategoryServiceImpl implements CategoryService {
 
   @Override
   public List<CategoryOverviewResponse> findAll() {
-    return categoryRepository.findAll().stream().map(categoryMapper::toOverviewResponse).toList();
+    return categoryRepository.findAllEnabled().stream()
+        .map(categoryMapper::toOverviewResponse)
+        .toList();
   }
 }
