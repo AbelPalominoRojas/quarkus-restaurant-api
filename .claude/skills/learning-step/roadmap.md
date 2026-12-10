@@ -42,7 +42,7 @@ Concept: exception mappers, advanced Panache, MapStruct.
 - [x] (done early in phase 2) Remove repeated `try/catch` in services; global mappers for `Throwable`, `WebApplicationException`, Jackson errors. Optional: RFC 9457 (`quarkus-resteasy-problem`).
 - [x] `RestResponse<T>` in resources, fewer `@APIResponse`; MapStruct `unmappedTargetPolicy = ERROR`.
 - [x] Replace `"A"`/`"E"` with an enum + `AttributeConverter` or Hibernate `@SoftDelete`.
-- [ ] Pagination on `GET /categories` (`page`, `size`). Pending: it changes the API contract (default page size, total-count header) and the list tests must be adapted; decide the contract first.
+- [x] Pagination in a separate endpoint `GET /categories/page?page=0&size=20` (size 1–100, ordered by id, returns `PageResponse`); `GET /categories` is unchanged.
 
 Docs: https://quarkus.io/guides/hibernate-orm-panache · https://quarkus.io/guides/rest#exception-mapping · https://mapstruct.org/documentation/stable/reference/html/ · https://github.com/quarkiverse/quarkus-resteasy-problem
 

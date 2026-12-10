@@ -1,6 +1,7 @@
 package com.ironman.restaurant.category;
 
 import com.ironman.restaurant.shared.exception.ExceptionCatalog;
+import com.ironman.restaurant.shared.pagination.PageResponse;
 import com.ironman.restaurant.shared.util.SlugGenerator;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.transaction.Transactional;
@@ -23,6 +24,14 @@ public class CategoryServiceImpl implements CategoryService {
     return categoryRepository.findAllEnabled().stream()
         .map(categoryMapper::toOverviewResponse)
         .toList();
+  }
+
+  @Override
+  public PageResponse<CategoryOverviewResponse> findPage(int page, int size) {
+    var query = categoryRepository.findEnabledPage(page, size);
+    var content = query.list().stream().map(categoryMapper::toOverviewResponse).toList();
+
+    return new PageResponse<>(content, page, size, query.count(), query.pageCount());
   }
 
   @Override

@@ -1,16 +1,21 @@
 package com.ironman.restaurant.category;
 
 import com.ironman.restaurant.shared.exception.ExceptionResponse;
+import com.ironman.restaurant.shared.pagination.PageResponse;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DELETE;
+import jakarta.ws.rs.DefaultValue;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.UriInfo;
@@ -43,6 +48,18 @@ public class CategoryController {
   @GET
   public RestResponse<List<CategoryOverviewResponse>> findAll() {
     return RestResponse.ok(categoryService.findAll());
+  }
+
+  @GET
+  @Path("/page")
+  @APIResponse(
+      responseCode = "400",
+      description = "Invalid page or size",
+      content = @Content(schema = @Schema(implementation = ExceptionResponse.class)))
+  public RestResponse<PageResponse<CategoryOverviewResponse>> findPage(
+      @QueryParam("page") @DefaultValue("0") @Min(0) int page,
+      @QueryParam("size") @DefaultValue("20") @Min(1) @Max(100) int size) {
+    return RestResponse.ok(categoryService.findPage(page, size));
   }
 
   @GET

@@ -2,7 +2,9 @@ package com.ironman.restaurant.category;
 
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.empty;
 import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.greaterThanOrEqualTo;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.notNullValue;
@@ -164,6 +166,77 @@ class CategoryControllerTest {
         .then()
         .statusCode(200)
         .body("urlKey", startsWith("postres-frios-"));
+  }
+
+  // ---- pagination ----
+
+  @Test
+  void shouldReturnRequestedPageSize_whenPaginating() {
+    createCategory(uniqueName());
+    createCategory(uniqueName());
+
+    given()
+        .queryParam("page", 0)
+        .queryParam("size", 1)
+        .when()
+        .get(PATH + "/page")
+        .then()
+        .statusCode(200)
+        .body("content.size()", equalTo(1))
+        .body("page", equalTo(0))
+        .body("size", equalTo(1))
+        .body("totalElements", greaterThanOrEqualTo(2))
+        .body("totalPages", greaterThanOrEqualTo(2));
+  }
+
+  @Test
+  void shouldUseDefaults_whenPaginationParamsAreMissing() {
+    createCategory(uniqueName());
+
+    given()
+        .when()
+        .get(PATH + "/page")
+        .then()
+        .statusCode(200)
+        .body("page", equalTo(0))
+        .body("size", equalTo(20))
+        .body("content", not(empty()));
+  }
+
+  @Test
+  void shouldReturnEmptyContent_whenPageIsBeyondTheLastOne() {
+    given()
+        .queryParam("page", 100_000)
+        .queryParam("size", 10)
+        .when()
+        .get(PATH + "/page")
+        .then()
+        .statusCode(200)
+        .body("content", empty());
+  }
+
+  @Test
+  void shouldReturn400_whenSizeIsOutOfRange() {
+    given()
+        .queryParam("size", 0)
+        .when()
+        .get(PATH + "/page")
+        .then()
+        .statusCode(400)
+        .body("details.component", hasItem("size"));
+
+    given().queryParam("size", 101).when().get(PATH + "/page").then().statusCode(400);
+  }
+
+  @Test
+  void shouldReturn400_whenPageIsNegative() {
+    given()
+        .queryParam("page", -1)
+        .when()
+        .get(PATH + "/page")
+        .then()
+        .statusCode(400)
+        .body("details.component", hasItem("page"));
   }
 
   // ---- update ----
