@@ -1,10 +1,8 @@
 package com.ironman.restaurant.controller;
 
 import com.ironman.restaurant.controller.exception.ExceptionResponse;
-import com.ironman.restaurant.dto.category.CategoryDetailResponse;
-import com.ironman.restaurant.dto.category.CategoryOverviewResponse;
-import com.ironman.restaurant.dto.category.CategoryRequest;
-import com.ironman.restaurant.dto.category.CategoryResponse;
+import com.ironman.restaurant.dto.category.*;
+import com.ironman.restaurant.dto.common.PaginatedResult;
 import com.ironman.restaurant.service.CategoryService;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.validation.Valid;
@@ -159,5 +157,26 @@ public class CategoryController {
   public Response deleteById(@PathParam("id") Integer id) {
     categoryService.deleteById(id);
     return Response.noContent().build();
+  }
+
+  @APIResponse(
+      responseCode = "200",
+      description = "Paginated list of categories",
+      content =
+          @Content(
+              mediaType = MediaType.APPLICATION_JSON,
+              schema = @Schema(implementation = PaginatedResult.class)))
+  @APIResponse(
+      responseCode = "500",
+      description = "Unexpected error",
+      content =
+          @Content(
+              mediaType = MediaType.APPLICATION_JSON,
+              schema = @Schema(implementation = ExceptionResponse.class)))
+  @GET
+  @Path("/page")
+  public Response page(@Valid @BeanParam CategoryPageFilterQuery filterQuery) {
+    var response = categoryService.search(filterQuery);
+    return Response.ok(response).build();
   }
 }

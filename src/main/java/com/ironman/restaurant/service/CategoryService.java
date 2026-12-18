@@ -1,9 +1,7 @@
 package com.ironman.restaurant.service;
 
-import com.ironman.restaurant.dto.category.CategoryDetailResponse;
-import com.ironman.restaurant.dto.category.CategoryOverviewResponse;
-import com.ironman.restaurant.dto.category.CategoryRequest;
-import com.ironman.restaurant.dto.category.CategoryResponse;
+import com.ironman.restaurant.dto.category.*;
+import com.ironman.restaurant.dto.common.PaginatedResult;
 import java.util.List;
 import java.util.Optional;
 
@@ -17,4 +15,6 @@ public interface CategoryService {
   CategoryResponse update(Integer id, CategoryRequest categoryRequest);
 
   void deleteById(Integer id);
+
+  PaginatedResult<CategoryExtendedResponse> search(CategoryPageFilterQuery filterQuery);
 }

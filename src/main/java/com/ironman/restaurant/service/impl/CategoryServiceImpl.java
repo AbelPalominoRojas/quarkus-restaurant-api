@@ -1,18 +1,21 @@
 package com.ironman.restaurant.service.impl;
 
-import com.ironman.restaurant.dto.category.CategoryDetailResponse;
-import com.ironman.restaurant.dto.category.CategoryOverviewResponse;
-import com.ironman.restaurant.dto.category.CategoryRequest;
-import com.ironman.restaurant.dto.category.CategoryResponse;
+import com.ironman.restaurant.common.PaginationHelper;
+import com.ironman.restaurant.dto.category.*;
+import com.ironman.restaurant.dto.common.PaginatedResult;
 import com.ironman.restaurant.exception.ApplicationException;
 import com.ironman.restaurant.exception.ExceptionCatalog;
 import com.ironman.restaurant.mapper.CategoryMapper;
+import com.ironman.restaurant.model.criteria.CategorySearchCriteria;
+import com.ironman.restaurant.model.enums.CategorySortAttribute;
 import com.ironman.restaurant.repository.CategoryRepository;
 import com.ironman.restaurant.service.CategoryService;
+import io.quarkus.panache.common.Sort;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.transaction.Transactional;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
 import org.hibernate.HibernateException;
 import org.jboss.logging.Logger;
@@ -114,5 +117,42 @@ public class CategoryServiceImpl implements CategoryService {
       LOG.error("Unexpected error deleting category with id " + id, e);
       throw ExceptionCatalog.UNEXPECTED_ERROR.buildException();
     }
+  }
+
+  @Override
+  public PaginatedResult<CategoryExtendedResponse> search(CategoryPageFilterQuery filterQuery) {
+    try {
+      var page = PaginationHelper.toPage(filterQuery.pageNumber(), filterQuery.pageSize());
+      var fields = resolveFieldNames(filterQuery.sortFields());
+      var direction = PaginationHelper.resolveDirection(filterQuery.sortDirection());
+      Sort sort = Sort.by(fields).direction(direction);
+
+      var criteria =
+          new CategorySearchCriteria(filterQuery.name(), filterQuery.description(), page, sort);
+
+      var panacheQuery = categoryRepository.search(criteria);
+
+      return PaginationHelper.toPaginatedResult(panacheQuery, categoryMapper::toExtendedResponse);
+    } catch (HibernateException e) {
+      LOG.error("Error retrieving categories", e);
+      throw ExceptionCatalog.DATA_RETRIEVAL_ERROR.buildException();
+    } catch (Exception e) {
+      LOG.error("Unexpected error retrieving categories", e);
+      throw ExceptionCatalog.UNEXPECTED_ERROR.buildException();
+    }
+  }
+
+  private String[] resolveFieldNames(List<CategorySortField> sortFields) {
+    var selectedFields = resolveSelectedFields(sortFields);
+
+    return CategorySortAttribute.getFieldNames(selectedFields);
+  }
+
+  private List<String> resolveSelectedFields(List<CategorySortField> sortFields) {
+    return Stream.ofNullable(sortFields)
+        .flatMap(List::stream)
+        .map(CategorySortField::name)
+        .distinct()
+        .toList();
   }
 }
